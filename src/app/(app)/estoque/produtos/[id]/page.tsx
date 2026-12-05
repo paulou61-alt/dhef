@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Pencil, AlertTriangle } from "lucide-react";
+import { ChevronLeft, Star, Pencil, AlertTriangle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteButton } from "@/components/ui/DeleteButton";
 import { AddVariantForm } from "@/components/products/AddVariantForm";
@@ -10,7 +10,7 @@ import { deleteProduct, addVariant, deleteVariant } from "@/app/(app)/estoque/pr
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductDetailPage({ params }: { params: { id: string } }) {
+export default async function ProductDetailPage({ params, searchParams }: { params: { id: string }; searchParams?: { padrao?: string } }) {
   const supabase = createClient();
 
   const { data: product } = await supabase.from("products").select("*").eq("id", params.id).single();
@@ -37,6 +37,12 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
         Produtos
       </Link>
 
+      {searchParams?.padrao === "erro" && (
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          O produto foi salvo, mas não foi possível marcá-lo como padrão nas vendas. A função precisa ser ativada no banco de dados.
+        </p>
+      )}
+
       <div className="card">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -47,6 +53,7 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   Inativo
                 </span>
               )}
+              {product.is_default && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 align-middle text-[11px] font-medium text-brand-700 ring-1 ring-inset ring-brand-600/15"><Star size={11} className="fill-current" /> Padrão nas vendas</span>}
             </h1>
             {(product.category || product.brand) && (
               <p className="text-[13px] text-slate-500">

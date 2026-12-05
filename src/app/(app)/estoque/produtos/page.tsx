@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Package, ChevronRight, ChevronLeft } from "lucide-react";
+import { Package, ChevronRight, ChevronLeft, Star } from "lucide-react";
+import { loadDefaultProductId } from "@/lib/default-product";
 import { createClient } from "@/lib/supabase/server";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -19,7 +20,7 @@ export default async function ProdutosPage({ searchParams }: { searchParams: { q
 
   if (query) productsQuery = productsQuery.ilike("name", `%${query}%`);
 
-  const { data: products } = await productsQuery;
+  const [{ data: products }, defaultProductId] = await Promise.all([productsQuery, loadDefaultProductId(supabase)]);
 
   return (
     <div className="space-y-4">
@@ -65,6 +66,9 @@ export default async function ProdutosPage({ searchParams }: { searchParams: { q
                         <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                           Inativo
                         </span>
+                      )}
+                      {p.id === defaultProductId && (
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 align-middle text-[11px] font-medium text-brand-700 ring-1 ring-inset ring-brand-600/15"><Star size={11} className="fill-current" /> Padrão</span>
                       )}
                     </p>
                     <p className="text-[12px] text-slate-500">{totalStock} em estoque</p>

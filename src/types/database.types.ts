@@ -65,6 +65,8 @@ export interface Product {
   sale_price: number;
   image_url: string | null;
   is_active: boolean;
+  /** Produto padrão nas vendas. Opcional: só existe depois da migração 20261205120000_default_product. */
+  is_default?: boolean;
   created_at: string;
   updated_at: string;
 }

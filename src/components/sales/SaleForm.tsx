@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CloudOff, CreditCard, Minus, Package, Plus, ShoppingCart, Trash2, UserRound } from "lucide-react";
+import { defaultProductVariantId } from "@/lib/default-product";
 import { SelectField, type SelectOption } from "@/components/ui/SelectField";
 import { setCachedValue } from "@/lib/offline/db";
 import { submitOfflineCapableOperation } from "@/lib/offline/sync";
 import { formatCurrency, todayInBrazil } from "@/utils/format";
 
 type Customer = { id: string; name: string };
-type Product = { id: string; name: string; sale_price: number };
+type Product = { id: string; name: string; sale_price: number; is_default?: boolean };
 type Variant = {
   id: string;
   product_id: string;
@@ -36,6 +37,10 @@ const PAYMENT_OPTIONS: SelectOption[] = [
 ];
 
 function getDefaultVariantId(products: Product[], variants: Variant[]) {
+  // Produto marcado como padrão no estoque; sem nenhum marcado, vale a escolha antiga (rancho de R$ 480).
+  const chosen = defaultProductVariantId(products, variants);
+  if (chosen !== undefined) return chosen;
+
   const productsById = new Map(products.map((product) => [product.id, product]));
 
   const preferredVariant = variants.find((variant) => {
@@ -52,6 +57,12 @@ function getDefaultVariantId(products: Product[], variants: Variant[]) {
   });
 
   return preferredVariant?.id ?? "";
+}
+
+/** Com um produto marcado como padrão, a venda já começa com ele no carrinho (1 unidade). */
+function getInitialItems(products: Product[], variants: Variant[]): CartItem[] {
+  const chosen = defaultProductVariantId(products, variants);
+  return chosen ? [{ variantId: chosen, quantity: 1 }] : [];
 }
 
 export function SaleForm({
@@ -76,7 +87,7 @@ export function SaleForm({
   const [firstDueDate, setFirstDueDate] = useState(() => todayInBrazil());
   const [notes, setNotes] = useState("");
   const [selectedVariant, setSelectedVariant] = useState(() => getDefaultVariantId(products, variants));
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => getInitialItems(products, variants));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -161,7 +172,7 @@ export function SaleForm({
   }
 
   function resetForm() {
-    setItems([]);
+    setItems(getInitialItems(products, variants));
     setCustomerId("");
     setSellerId("");
     setDownPayment("");

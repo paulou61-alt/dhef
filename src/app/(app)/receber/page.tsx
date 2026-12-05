@@ -11,6 +11,7 @@ import { PurchaseCatalogProvider } from "@/components/sales/PurchaseCatalog";
 import { ShowMoreLink } from "@/components/ui/ShowMoreLink";
 import { LIST_PAGE_SIZE, visibleCount } from "@/lib/pagination";
 import { formatCurrency, formatDate } from "@/utils/format";
+import { loadDefaultProductId, markDefaultProduct } from "@/lib/default-product";
 
 export const dynamic = "force-dynamic";
 
@@ -81,9 +82,10 @@ export default async function ReceberPage({
   const [
     { data: installments },
     { data: collaborators },
-    { data: products },
+    { data: rawProducts },
     { data: variants },
     access,
+    defaultProductId,
   ] = await Promise.all([
     fetchAll((from, to) =>
       supabase
@@ -103,7 +105,9 @@ export default async function ReceberPage({
       supabase.from("product_variants").select("id, product_id, variant_name, stock_quantity, sale_price").order("variant_name").order("id").range(from, to)
     ),
     getAccessContext(),
+    loadDefaultProductId(supabase),
   ]);
+  const products = markDefaultProduct(rawProducts ?? [], defaultProductId);
 
   // "Quem cobrou" no recebimento: só o proprietário escolhe, entre os cobradores ativos.
   const collectors = access?.role === "owner"
@@ -280,7 +284,7 @@ export default async function ReceberPage({
           <p className="mt-1 text-xs text-slate-500">Tente pesquisar por outro número de ficha ou nome.</p>
         </div>
       ) : (
-        <PurchaseCatalogProvider products={(products ?? []) as any} variants={(variants ?? []) as any}>
+        <PurchaseCatalogProvider products={products as any} variants={(variants ?? []) as any}>
         <section className="glass animate-rise" style={{ animationDelay: "220ms" }}>
           <div className="flex items-center justify-between gap-3 px-5 py-4">
             <div>
@@ -314,7 +318,7 @@ export default async function ReceberPage({
                     <ChevronRight size={17} className="flex-none text-slate-300 transition-transform group-open:rotate-90 group-hover:text-brand-500" />
                   </summary>
 
-                  <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-4 md:px-5">
+                  <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-4 dark:!bg-white/[.02] md:px-5">
                     <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {[
                         ["Ficha", `#${debtor.customer?.ficha_number ?? "-"}`],

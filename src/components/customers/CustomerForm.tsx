@@ -12,6 +12,7 @@ import {
   type PurchaseProduct,
   type PurchaseVariant,
 } from "@/components/sales/PurchaseProductSelector";
+import { defaultProductVariantId } from "@/lib/default-product";
 import { formatCurrency, todayInBrazil } from "@/utils/format";
 import { initialOpenAmount, parseDiscountAmount, validateDiscountAmount } from "@/lib/customer-discounts";
 
@@ -23,6 +24,10 @@ export interface CustomerCollaboratorOption {
 }
 
 function getDefaultInitialPurchase(products: PurchaseProduct[], variants: PurchaseVariant[]): PurchaseItem[] {
+  // Produto marcado como padrão no estoque; sem nenhum marcado, vale a escolha antiga (rancho de R$ 480).
+  const chosen = defaultProductVariantId(products, variants);
+  if (chosen !== undefined) return chosen ? [{ variantId: chosen, quantity: 1 }] : [];
+
   const productById = new Map(products.map((product) => [product.id, product]));
   const effectivePrice = (variant: PurchaseVariant) => {
     const product = productById.get(variant.product_id);
