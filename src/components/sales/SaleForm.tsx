@@ -59,6 +59,12 @@ function getDefaultVariantId(products: Product[], variants: Variant[]) {
   return preferredVariant?.id ?? "";
 }
 
+/** Com um produto marcado como padrão, a venda já começa com ele no carrinho (1 unidade). */
+function getInitialItems(products: Product[], variants: Variant[]): CartItem[] {
+  const chosen = defaultProductVariantId(products, variants);
+  return chosen ? [{ variantId: chosen, quantity: 1 }] : [];
+}
+
 export function SaleForm({
   customers,
   products,
@@ -81,7 +87,7 @@ export function SaleForm({
   const [firstDueDate, setFirstDueDate] = useState(() => todayInBrazil());
   const [notes, setNotes] = useState("");
   const [selectedVariant, setSelectedVariant] = useState(() => getDefaultVariantId(products, variants));
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => getInitialItems(products, variants));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -166,7 +172,7 @@ export function SaleForm({
   }
 
   function resetForm() {
-    setItems([]);
+    setItems(getInitialItems(products, variants));
     setCustomerId("");
     setSellerId("");
     setDownPayment("");
