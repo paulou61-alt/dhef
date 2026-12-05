@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { defaultProductVariantId } from "@/lib/default-product";
 import { SelectField, type SelectOption } from "@/components/ui/SelectField";
 import { formatCurrency } from "@/utils/format";
 
@@ -9,6 +10,8 @@ export type PurchaseProduct = {
   id: string;
   name: string;
   sale_price: number;
+  /** Produto marcado como padrão no estoque. */
+  is_default?: boolean;
 };
 
 export type PurchaseVariant = {
@@ -25,6 +28,10 @@ export type PurchaseItem = {
 };
 
 function getDefaultVariantId(products: PurchaseProduct[], variants: PurchaseVariant[]) {
+  // Produto marcado como padrão no estoque; sem nenhum marcado, vale a escolha antiga (rancho).
+  const chosen = defaultProductVariantId(products, variants);
+  if (chosen !== undefined) return chosen;
+
   const productName = new Map(products.map((product) => [product.id, product.name.toLocaleLowerCase("pt-BR")]));
   const inStock = variants.filter((variant) => variant.stock_quantity > 0);
   const match = (text: string) => inStock.find((variant) => (productName.get(variant.product_id) ?? "").includes(text));
@@ -44,7 +51,7 @@ export function PurchaseProductSelector({
   onChange: (items: PurchaseItem[]) => void;
   compact?: boolean;
 }) {
-  // Já deixa o "Rancho completo" escolhido (o produto mais vendido); basta tocar no "+".
+  // Já deixa o produto padrão escolhido; basta tocar no "+".
   const [selectedVariant, setSelectedVariant] = useState(() => getDefaultVariantId(products, variants));
   const productById = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
   const variantById = useMemo(() => new Map(variants.map((variant) => [variant.id, variant])), [variants]);

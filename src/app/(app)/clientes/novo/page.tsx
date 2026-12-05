@@ -6,6 +6,7 @@ import { createCustomer } from "@/app/(app)/clientes/actions";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll } from "@/lib/supabase/fetch-all";
 import { getAccessContext } from "@/lib/access";
+import { loadDefaultProductId, markDefaultProduct } from "@/lib/default-product";
 
 export default async function NovoClientePage({ searchParams }: { searchParams: { ficha?: string; colaborador?: string } }) {
   const access = await getAccessContext();
@@ -13,7 +14,7 @@ export default async function NovoClientePage({ searchParams }: { searchParams: 
   if (access.role === "cobrador") redirect("/cobrancas");
 
   const supabase = createClient();
-  const [{ data: collaborators }, { data: products }, { data: variants }, { data: businessDefaults }] = await Promise.all([
+  const [{ data: collaborators }, { data: rawProducts }, { data: variants }, { data: businessDefaults }, defaultProductId] = await Promise.all([
     supabase
       .from("collaborators")
       .select("id, name, role")
@@ -27,7 +28,9 @@ export default async function NovoClientePage({ searchParams }: { searchParams: 
     ),
     // Cidade e estado do negócio, definidos em Configurações. Sem a função no banco, o campo só fica vazio.
     supabase.rpc("get_business_defaults").maybeSingle<{ city: string | null; state: string | null }>(),
+    loadDefaultProductId(supabase),
   ]);
+  const products = markDefaultProduct(rawProducts ?? [], defaultProductId);
 
   return (
     <div className="space-y-4">
@@ -38,7 +41,7 @@ export default async function NovoClientePage({ searchParams }: { searchParams: 
       <CustomerForm
         action={createCustomer}
         collaborators={(collaborators ?? []) as any}
-        products={(products ?? []) as any}
+        products={products as any}
         variants={(variants ?? []) as any}
         accessRole={access.role}
         defaults={{

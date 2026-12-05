@@ -224,6 +224,23 @@ export function ProductForm({
             Produto ativo
           </label>
         )}
+
+        <input type="hidden" name="was_default" value={product?.is_default ? "1" : "0"} />
+        <label className="flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/50 p-3.5">
+          <input
+            type="checkbox"
+            name="is_default"
+            defaultChecked={product?.is_default ?? false}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-200"
+          />
+          <span>
+            <span className="block text-[13px] font-semibold text-slate-800">Produto padrão nas vendas</span>
+            <span className="mt-0.5 block text-[12px] leading-relaxed text-slate-500">
+              Já vem selecionado na nova venda, na primeira compra do cadastro de cliente e na nova compra ao receber.
+              Só um produto pode ser o padrão: marcar este desmarca o anterior.
+            </span>
+          </span>
+        </label>
       </section>
 
       {!isEditing && (

@@ -15,6 +15,7 @@ import { CollaboratorFilterSelect } from "@/components/finance/CollaboratorFilte
 import { formatCurrency, formatDate, todayInBrazil } from "@/utils/format";
 import { whatsappLink } from "@/utils/masks";
 import { buildChargeMessage, type ChargeInstallment } from "@/utils/charge-message";
+import { loadDefaultProductId, markDefaultProduct } from "@/lib/default-product";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +37,9 @@ export default async function CobrancasPage({
   const [
     { data: installments },
     { data: collaborators },
-    { data: products },
+    { data: rawProducts },
     { data: variants },
+    defaultProductId,
   ] = await Promise.all([
     fetchAll((from, to) =>
       supabase
@@ -57,7 +59,9 @@ export default async function CobrancasPage({
     fetchAll((from, to) =>
       supabase.from("product_variants").select("id, product_id, variant_name, stock_quantity, sale_price").order("variant_name").order("id").range(from, to)
     ),
+    loadDefaultProductId(supabase),
   ]);
+  const products = markDefaultProduct(rawProducts ?? [], defaultProductId);
 
   const activeCollaborators = collaborators ?? [];
   const validCollaboratorIds = new Set(activeCollaborators.map((collaborator) => collaborator.id));
@@ -137,7 +141,7 @@ export default async function CobrancasPage({
     `flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium transition ${active ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/5 dark:bg-white/15 dark:text-white dark:ring-white/10" : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"}`;
 
   return (
-    <PurchaseCatalogProvider products={(products ?? []) as any} variants={(variants ?? []) as any}>
+    <PurchaseCatalogProvider products={products as any} variants={(variants ?? []) as any}>
     <div className="space-y-4">
       <PageHeader icon={WalletCards} eyebrow="Cobrança" title="Cobranças" subtitle="Parcelas por cliente, com cobrança no WhatsApp e endereço no mapa." />
 

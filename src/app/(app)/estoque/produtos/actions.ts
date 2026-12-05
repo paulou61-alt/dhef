@@ -23,6 +23,21 @@ export interface VariantInput {
   min_stock: number;
 }
 
+/**
+ * Marca (ou desmarca) o produto padrão. Feito à parte do salvamento do produto:
+ * se a coluna ainda não existir no banco, só esta parte falha.
+ */
+async function setDefaultProduct(supabase: ReturnType<typeof createClient>, userId: string, productId: string, isDefault: boolean): Promise<boolean> {
+  const products = supabase.from("products") as any;
+  if (isDefault) {
+    // Só um produto padrão por vez: desmarca o anterior antes.
+    const { error: clearError } = await products.update({ is_default: false }).eq("user_id", userId).eq("is_default", true).neq("id", productId);
+    if (clearError) return false;
+  }
+  const { error } = await (supabase.from("products") as any).update({ is_default: isDefault }).eq("id", productId).eq("user_id", userId);
+  return !error;
+}
+
 function parseMoney(value: string | null): number {
   if (!value) return 0;
   return parseFloat(value.replace(/\./g, "").replace(",", ".")) || 0;
@@ -84,9 +99,13 @@ export async function createProduct(
     return { error: "Não foi possível salvar as variações. Tente novamente." };
   }
 
+  // O produto já foi salvo; se só a marcação de padrão falhar, a página do produto avisa.
+  const defaultFailed = formData.get("is_default") === "on" && !(await setDefaultProduct(supabase, user.id, product.id, true));
+
   revalidatePath("/estoque");
   revalidatePath("/estoque/produtos");
-  redirect(`/estoque/produtos/${product.id}`);
+  revalidatePath("/vender");
+  redirect(`/estoque/produtos/${product.id}${defaultFailed ? "?padrao=erro" : ""}`);
 }
 
 export async function updateProduct(productId: string, formData: FormData): Promise<ProductFormState> {
@@ -117,6 +136,13 @@ export async function updateProduct(productId: string, formData: FormData): Prom
 
   if (error) return { error: "Não foi possível atualizar o produto." };
 
+  const wantDefault = formData.get("is_default") === "on";
+  const wasDefault = formData.get("was_default") === "1";
+  if (wantDefault !== wasDefault && !(await setDefaultProduct(supabase, user.id, productId, wantDefault))) {
+    return { error: "Os dados do produto foram salvos, mas não foi possível alterar o produto padrão. A função precisa ser ativada no banco de dados." };
+  }
+
+  revalidatePath("/vender");
   revalidatePath("/estoque");
   revalidatePath("/estoque/produtos");
   revalidatePath(`/estoque/produtos/${productId}`);
