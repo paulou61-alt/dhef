@@ -23,3 +23,16 @@ test("valida descontos e pagamentos sem aceitar saldo excedido ou valores invál
     assert.ok(validateReceiptAmounts(240,received,discount));
   }
 });
+
+test("com nova compra, o valor recebido pode ser zero (só a compra)", () => {
+  assert.equal(validateReceiptAmounts(240, 0, 0, true), null);
+  // Sem compra, zero continua bloqueado.
+  assert.ok(validateReceiptAmounts(240, 0, 0, false));
+  // Desconto exige valor recebido, mesmo com compra.
+  assert.ok(validateReceiptAmounts(240, 0, 40, true));
+  // Valor inválido continua inválido com compra.
+  assert.ok(validateReceiptAmounts(240, NaN, 0, true));
+  assert.ok(validateReceiptAmounts(240, -5, 0, true));
+  assert.equal(validateReceiptAmounts(240, 100, 0, true), null);
+});
+
