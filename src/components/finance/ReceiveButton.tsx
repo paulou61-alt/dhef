@@ -139,7 +139,7 @@ export function ReceiveButton({
     if (pending) return;
     setError(null);
     setNotice(null);
-    const validation = validateReceiptAmounts(openAmount, parsedAmount, parsedDiscount);
+    const validation = validateReceiptAmounts(openAmount, parsedAmount, parsedDiscount, purchaseItems.length > 0);
     if (validation) return setError(validation);
     setPending(true);
     try {
@@ -156,7 +156,8 @@ export function ReceiveButton({
         payload.discountNote = discountNote.trim();
       }
       if (canReschedule && nextDueDate) payload.nextDueDate = nextDueDate;
-      if (collectorId) payload.collectorId = collectorId;
+      // Sem valor recebido não há pagamento novo: "quem cobrou" iria parar num pagamento antigo.
+      if (collectorId && parsedAmount > 0) payload.collectorId = collectorId;
 
       if (hasPurchase) {
         payload.items = purchaseItems.map((item) => ({
@@ -234,6 +235,11 @@ export function ReceiveButton({
                 <div>
                   <label htmlFor={`${fieldId}-amount`} className="label">Valor recebido</label>
                   <input id={`${fieldId}-amount`} className="input-field" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                  {purchaseItems.length > 0 && (
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Com uma nova compra, o valor recebido pode ser 0,00: registra só a compra, sem pagamento.
+                    </p>
+                  )}
                   {excessAmount > 0 && (
                     <p className="mt-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs text-brand-700">
                       {formatCurrency(excessAmount)} a mais que esta parcela. A diferença será abatida automaticamente nas próximas parcelas do cliente.
@@ -367,7 +373,7 @@ export function ReceiveButton({
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" onClick={() => setOpen(false)} className="btn-secondary">Cancelar</button>
-                <button type="button" disabled={pending} onClick={submit} className="btn-primary">{pending ? "Salvando..." : purchaseItems.length > 0 ? "Receber + vender" : "Confirmar"}</button>
+                <button type="button" disabled={pending} onClick={submit} className="btn-primary">{pending ? "Salvando..." : purchaseItems.length > 0 ? (parsedAmount === 0 ? "Registrar só a compra" : "Receber + vender") : "Confirmar"}</button>
               </div>
             </fieldset>
           </div>

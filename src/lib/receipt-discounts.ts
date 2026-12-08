@@ -5,8 +5,19 @@ export function receiptBalance(open: number, received: number, discount: number)
   return { remaining: Math.max(0, remainder) / 100, excess: Math.max(0, -remainder) / 100 };
 }
 
-export function validateReceiptAmounts(open: number, received: number, discount: number): string | null {
-  if (validateDiscountAmount(received)) return "Informe um valor recebido maior que zero, com até duas casas decimais.";
+/**
+ * Valida o recebimento. Com uma nova compra junto, o valor recebido pode ser
+ * zero: o cliente só está comprando de novo, sem pagar agora.
+ */
+export function validateReceiptAmounts(open: number, received: number, discount: number, hasPurchase = false): string | null {
+  if (hasPurchase && received === 0) {
+    return discount > 0 ? "Para dar desconto, informe também o valor recebido." : null;
+  }
+  if (validateDiscountAmount(received)) {
+    return hasPurchase
+      ? "Informe um valor recebido válido, com até duas casas decimais (pode ser 0,00)."
+      : "Informe um valor recebido maior que zero, com até duas casas decimais.";
+  }
   if (discount === 0) return null;
   return validateDiscountAmount(discount, open);
 }
