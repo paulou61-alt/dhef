@@ -1,17 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, CloudOff, RefreshCw, TriangleAlert } from "lucide-react";
 import { refreshOfflineBootstrap } from "@/lib/offline/bootstrap";
 import { listOfflineOperations, setOfflineIdentity } from "@/lib/offline/db";
 import { syncAllOfflineOperations } from "@/lib/offline/sync";
+
+// Baixar a base completa (clientes, produtos, parcelas) roda no servidor e gasta CPU da Vercel:
+// fazemos isso no máximo a cada 10 minutos, e só com a aba visível.
+const BOOTSTRAP_MIN_INTERVAL_MS = 10 * 60 * 1000;
+// Envio das operações pendentes (só chama o servidor se houver fila).
+const SYNC_INTERVAL_MS = 60 * 1000;
 
 export function OfflineStatus({ userId }: { userId: string }) {
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
   const [failed, setFailed] = useState(0);
   const [syncing, setSyncing] = useState(false);
+  const lastBootstrapAt = useRef(0);
+  const syncingRef = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -24,23 +32,34 @@ export function OfflineStatus({ userId }: { userId: string }) {
     }
   }, []);
 
+  const refreshBootstrap = useCallback(async (force = false) => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    if (!force && Date.now() - lastBootstrapAt.current < BOOTSTRAP_MIN_INTERVAL_MS) return;
+    lastBootstrapAt.current = Date.now();
+    await refreshOfflineBootstrap().catch(() => null);
+  }, []);
+
   const sync = useCallback(async () => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    if (syncingRef.current) return;
+    syncingRef.current = true;
     setSyncing(true);
     try {
-      await syncAllOfflineOperations();
-      await refreshOfflineBootstrap().catch(() => null);
+      const result = await syncAllOfflineOperations();
+      // Se alguma venda/recebimento offline subiu, os dados mudaram: atualiza a base já.
+      await refreshBootstrap(result.synced > 0);
       await refresh();
     } finally {
+      syncingRef.current = false;
       setSyncing(false);
     }
-  }, [refresh]);
+  }, [refresh, refreshBootstrap]);
 
   useEffect(() => {
     setOnline(navigator.onLine);
     void setOfflineIdentity(userId).then(async () => {
       await refresh();
-      if (navigator.onLine) await refreshOfflineBootstrap().catch(() => null);
+      if (navigator.onLine) await sync();
     });
 
     if (navigator.storage?.persist) {
@@ -62,11 +81,10 @@ export function OfflineStatus({ userId }: { userId: string }) {
     window.addEventListener("sacoleiro:offline-change", handleChange as EventListener);
     document.addEventListener("visibilitychange", handleVisibility);
 
+    // Aba em segundo plano não sincroniza; ao voltar, o evento de visibilidade cuida disso.
     const timer = window.setInterval(() => {
-      if (navigator.onLine) void sync();
-    }, 30000);
-
-    if (navigator.onLine) void sync();
+      if (navigator.onLine && document.visibilityState === "visible") void sync();
+    }, SYNC_INTERVAL_MS);
 
     return () => {
       window.removeEventListener("online", handleOnline);
