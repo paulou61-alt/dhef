@@ -221,12 +221,6 @@
   100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
 }
 
-/* Brilhos parados: animá-los obrigava o navegador a redesenhar todo vidro da tela a cada quadro. */
-.app-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .text-shine,

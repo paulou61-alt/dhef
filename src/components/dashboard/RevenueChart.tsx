@@ -44,6 +44,13 @@ export function RevenueChart({ current, previous, monthDays, monthShort, current
   useEffect(() => {
     const node = wrap.current;
     if (!node) return;
+    const measure = () => setMeasured(Math.max(280, node.getBoundingClientRect().width));
+    // Celulares antigos (iOS anterior ao 13.4) não têm ResizeObserver: usa o evento de redimensionar.
+    if (typeof ResizeObserver === "undefined") {
+      measure();
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
     const observer = new ResizeObserver(([entry]) => setMeasured(Math.max(280, entry.contentRect.width)));
     observer.observe(node);
     return () => observer.disconnect();

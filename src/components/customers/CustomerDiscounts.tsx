@@ -6,6 +6,7 @@ import { BadgeMinus, RotateCcw } from "lucide-react";
 import { applyCustomerDiscount, reverseCustomerDiscount } from "@/app/(app)/clientes/actions";
 import { parseDiscountAmount, validateDiscountAmount, type CustomerDiscount } from "@/lib/customer-discounts";
 import { formatCurrency } from "@/utils/format";
+import { uuid } from "@/lib/uuid";
 
 function discountDate(value: string): string {
   return new Date(value).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -78,7 +79,7 @@ export function CustomerDiscounts({ customerId, openAmount, discounts, canManage
           <p className="mt-1 text-xs text-slate-500">Abatimentos da dívida, separados dos pagamentos recebidos.</p>
         </div>
         {canManage && !editing && <button type="button" disabled={pending || loadError || openAmount <= 0} className="btn-secondary px-4 py-2.5 text-sm disabled:opacity-50" onClick={() => {
-          setRequestId(crypto.randomUUID()); setEditing(true); setError(null); setSuccess(null); setConfirmReverse(null);
+          setRequestId(uuid()); setEditing(true); setError(null); setSuccess(null); setConfirmReverse(null);
         }}>Adicionar desconto</button>}
       </div>
 
