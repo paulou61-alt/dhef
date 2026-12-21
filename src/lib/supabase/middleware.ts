@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { firstAllowedPath, normalizeViewPermissions, permissionForPath } from "@/lib/permissions";
+import { isPlatformAdmin } from "@/lib/admin";
 
 // O webhook do Stripe chega sem login; a autenticidade é conferida pela assinatura do Stripe.
 const PUBLIC_ROUTES = ["/inicio", "/login","/cadastro", "/colaborador/login", "/recuperar-senha", "/redefinir-senha", "/offline", "/api/stripe/webhook", "/api/kiwify/webhook"];
@@ -37,6 +38,16 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     // Quem chega na página principal sem login vê a apresentação do Cobrei; o resto vai para o login.
     url.pathname = pathname === "/" ? "/inicio" : "/login";
+    return NextResponse.redirect(url);
+  }
+
+  // Dono da plataforma: a conta dele só usa o Painel do sistema. Qualquer outra
+  // tela leva para lá (menos a troca de senha, a API e o modo offline).
+  const ADMIN_FREE_ROUTES = ["/admin", "/api/", "/recuperar-senha", "/redefinir-senha", "/cadastro/confirmado", "/offline"];
+  if (user && isPlatformAdmin(user.email) && !ADMIN_FREE_ROUTES.some((route) => pathname.startsWith(route))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
