@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Lock, LogOut, Menu, X } from "lucide-react";
-import { ALL_NAV, getMobileSecondaryNav } from "@/lib/nav-items";
+import { ADMIN_NAV_ITEM, ALL_NAV, getMobileSecondaryNav } from "@/lib/nav-items";
 import type { AppRole } from "@/lib/access";
 import type { Feature } from "@/lib/billing/plans";
 import { useLogout } from "@/lib/use-logout";
@@ -12,15 +12,15 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { ThemeIconButton } from "@/components/theme/ThemeToggle";
 
 function getTitle(pathname: string): string {
-  const all = [...ALL_NAV].sort((a, b) => b.href.length - a.href.length);
+  const all = [...ALL_NAV, ADMIN_NAV_ITEM].sort((a, b) => b.href.length - a.href.length);
   const match = all.find((item) => item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
   return match?.label ?? "Cobrei";
 }
 
-export function Header({ role, lockedFeatures = [] }: { role: AppRole; lockedFeatures?: Feature[] }) {
+export function Header({ role, lockedFeatures = [], showAdmin = false }: { role: AppRole; lockedFeatures?: Feature[]; showAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondaryItems = getMobileSecondaryNav(role);
+  const secondaryItems = showAdmin ? [...getMobileSecondaryNav(role), ADMIN_NAV_ITEM] : getMobileSecondaryNav(role);
   const logout = useLogout();
 
   useEffect(() => {

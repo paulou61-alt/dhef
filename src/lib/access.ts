@@ -10,6 +10,8 @@ export interface AccessContext {
   role: AppRole;
   collaboratorId: string | null;
   name: string | null;
+  /** E-mail do login (usado para liberar o painel do sistema). */
+  email: string | null;
   viewPermissions: ViewPermission[];
 }
 
@@ -39,6 +41,7 @@ async function loadAccessContext(): Promise<AccessContext | null> {
       role,
       collaboratorId: collaborator.id,
       name: collaborator.name,
+      email: user.email ?? null,
       viewPermissions: normalizeViewPermissions(role, collaborator.view_permissions as string[] | null),
     };
   }
@@ -55,6 +58,7 @@ async function loadAccessContext(): Promise<AccessContext | null> {
     role: "owner",
     collaboratorId: null,
     name: profile?.full_name ?? user.email ?? null,
+    email: user.email ?? null,
     viewPermissions: ALL_VIEW_PERMISSIONS,
   };
 }

@@ -11,6 +11,7 @@ import {
   UserRoundCog,
   BadgeDollarSign,
   HandCoins,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/lib/access";
@@ -105,3 +106,6 @@ export function getSidebarSections(role: AppRole, permissions: ViewPermission[] 
     { id: "conta", label: "Conta", items: ["/configuracoes"].map(byHref) },
   ];
 }
+
+/** Painel do sistema: só aparece para o dono da plataforma (ver lib/admin). */
+export const ADMIN_NAV_ITEM: NavItem = { href: "/admin", label: "Painel do sistema", icon: ShieldCheck };
