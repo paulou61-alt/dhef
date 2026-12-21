@@ -1,3 +1,5 @@
+import { uuid } from "@/lib/uuid";
+
 export type OfflineOperationType = "sale" | "payment" | "payment_purchase" | "expense";
 export type OfflineOperationStatus = "pending" | "failed";
 
@@ -112,7 +114,7 @@ export async function addOfflineOperation(
 
   const now = new Date().toISOString();
   const operation: OfflineOperation = {
-    id: crypto.randomUUID(),
+    id: uuid(),
     userId,
     type,
     payload,

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Lock, LogOut, Menu, X } from "lucide-react";
-import { ALL_NAV, getMobileSecondaryNav } from "@/lib/nav-items";
+import { ADMIN_NAV_ITEM, ALL_NAV, getMobileSecondaryNav } from "@/lib/nav-items";
 import type { AppRole } from "@/lib/access";
 import type { Feature } from "@/lib/billing/plans";
 import { useLogout } from "@/lib/use-logout";
@@ -12,15 +12,15 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { ThemeIconButton } from "@/components/theme/ThemeToggle";
 
 function getTitle(pathname: string): string {
-  const all = [...ALL_NAV].sort((a, b) => b.href.length - a.href.length);
+  const all = [...ALL_NAV, ADMIN_NAV_ITEM].sort((a, b) => b.href.length - a.href.length);
   const match = all.find((item) => item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
   return match?.label ?? "Cobrei";
 }
 
-export function Header({ role, lockedFeatures = [] }: { role: AppRole; lockedFeatures?: Feature[] }) {
+export function Header({ role, lockedFeatures = [], showAdmin = false }: { role: AppRole; lockedFeatures?: Feature[]; showAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondaryItems = getMobileSecondaryNav(role);
+  const secondaryItems = showAdmin ? [...getMobileSecondaryNav(role), ADMIN_NAV_ITEM] : getMobileSecondaryNav(role);
   const logout = useLogout();
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Header({ role, lockedFeatures = [] }: { role: AppRole; lockedFea
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/70 px-4 py-3 backdrop-blur-xl dark:border-white/[.06] dark:!bg-[#050816]/70 md:hidden">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/95 px-4 py-3 dark:border-white/[.06] dark:!bg-[#050816]/95 md:hidden">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <BrandMark size={36} className="shadow-sm" />

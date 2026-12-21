@@ -13,7 +13,7 @@ export function BottomNav({ role, viewPermissions = [] }: { role: AppRole; viewP
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2 md:hidden" aria-label="Navegação principal">
-      <div className="mx-auto max-w-xl overflow-visible rounded-2xl border border-slate-200/80 bg-white/80 shadow-floating backdrop-blur-2xl dark:border-white/10 dark:!bg-[#0b1024]/80">
+      <div className="mx-auto max-w-xl overflow-visible rounded-2xl border border-slate-200/80 bg-white/95 shadow-floating dark:border-white/10 dark:!bg-[#0b1024]/95">
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}>
           {items.map((item) => {
             const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import { ChevronDown, Lock, LogOut, Sparkles } from "lucide-react";
-import { getSidebarSections, type NavItem } from "@/lib/nav-items";
+import { ADMIN_NAV_ITEM, getSidebarSections, type NavItem } from "@/lib/nav-items";
 import type { AppRole } from "@/lib/access";
 import type { ViewPermission } from "@/lib/permissions";
 import type { Feature } from "@/lib/billing/plans";
@@ -28,15 +28,20 @@ export function Sidebar({
   viewPermissions = [],
   lockedFeatures = [],
   plan,
+  showAdmin = false,
 }: {
   role: AppRole;
   displayName?: string | null;
   viewPermissions?: ViewPermission[];
   lockedFeatures?: Feature[];
   plan?: SidebarPlan | null;
+  /** Mostra o "Painel do sistema" (só para o dono da plataforma). */
+  showAdmin?: boolean;
 }) {
   const pathname = usePathname();
-  const sections = getSidebarSections(role, viewPermissions);
+  const sections = getSidebarSections(role, viewPermissions).map((section) =>
+    showAdmin && section.id === "conta" ? { ...section, items: [...section.items, ADMIN_NAV_ITEM] } : section
+  );
   const handleLogout = useLogout();
   const [collapsed, setCollapsed] = useState<string[]>([]);
 

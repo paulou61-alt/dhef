@@ -7,6 +7,9 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.json|icons|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Arquivos do app instalado (service worker e afins) passam direto, sem login:
+    // se forem redirecionados para o login, o celular não consegue atualizar o app
+    // e fica preso numa versão antiga.
+    "/((?!_next/static|_next/image|favicon.ico|manifest.json|icons|sw\\.js|workbox-[^/]*\\.js|fallback-[^/]*\\.js|worker-[^/]*\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

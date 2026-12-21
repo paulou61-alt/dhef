@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { Header } from "@/components/layout/Header";
 import { OfflineStatus } from "@/components/offline/OfflineStatus";
 import { getAccessContext } from "@/lib/access";
+import { isPlatformAdmin } from "@/lib/admin";
 import { AppBackground } from "@/components/layout/AppBackground";
 import { GlassSpotlight } from "@/components/ui/GlassSpotlight";
 
@@ -29,10 +30,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="relative min-h-dvh">
       <AppBackground />
       <GlassSpotlight />
-      <Sidebar role={access.role} displayName={access.name} viewPermissions={access.viewPermissions} lockedFeatures={lockedFeatures} plan={plan} />
+      <Sidebar role={access.role} displayName={access.name} viewPermissions={access.viewPermissions} lockedFeatures={lockedFeatures} plan={plan} showAdmin={isPlatformAdmin(access.email)} />
       <OfflineStatus userId={access.userId} />
       <div className="relative md:pl-[272px]">
-        <Header role={access.role} lockedFeatures={lockedFeatures} />
+        <Header role={access.role} lockedFeatures={lockedFeatures} showAdmin={isPlatformAdmin(access.email)} />
         {daysLeft !== null && (
           <Link
             href="/planos"
