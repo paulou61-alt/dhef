@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { ALL_FEATURES, PLANS, TRIAL_COLLABORATOR_LIMIT, type Feature, type PlanId } from "@/lib/billing/plans";
 import { getAccessContext, type AccessContext } from "@/lib/access";
+import { isPlatformAdmin } from "@/lib/admin";
 
 export interface Subscription {
   owner_id: string;
@@ -23,6 +24,21 @@ const ACTIVE_STRIPE_STATUSES = new Set(["active", "trialing", "past_due"]);
 export const getSubscription = cache(loadSubscription);
 
 async function loadSubscription(access: AccessContext): Promise<Subscription | null> {
+  // O dono da plataforma nunca é bloqueado pela assinatura: sem isto, quando o
+  // teste grátis da própria conta acabava, até o Painel do sistema ia para /planos.
+  if (access.role === "owner" && isPlatformAdmin(access.email)) {
+    return {
+      owner_id: access.ownerId,
+      status: "cortesia",
+      plan: null,
+      billing_interval: null,
+      trial_ends_at: null,
+      current_period_end: null,
+      cancel_at_period_end: false,
+      stripe_customer_id: null,
+    };
+  }
+
   const supabase = createClient();
   const select = () =>
     supabase
