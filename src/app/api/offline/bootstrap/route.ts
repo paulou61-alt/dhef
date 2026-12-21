@@ -40,12 +40,22 @@ export async function GET() {
     return NextResponse.json({ error: "Não foi possível atualizar os dados offline." }, { status: 500 });
   }
 
-  return NextResponse.json({
+  const body = JSON.stringify({
     userId: user.id,
     cachedAt: new Date().toISOString(),
     customers: customersResult.data ?? [],
     products: productsResult.data ?? [],
     variants: variantsResult.data ?? [],
     installments: installmentsResult.data ?? [],
-  }, { headers: { "Cache-Control": "no-store" } });
+  });
+
+  // Soma o tamanho deste download no Painel do sistema (tráfego do mês).
+  // Se a função ainda não existir no banco, o erro é ignorado.
+  try {
+    await (supabase.rpc as any)("record_traffic", { p_source: "offline_bootstrap", p_bytes: Buffer.byteLength(body) });
+  } catch {
+    // medição é opcional
+  }
+
+  return new NextResponse(body, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
