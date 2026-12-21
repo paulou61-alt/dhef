@@ -20,7 +20,7 @@ function getTitle(pathname: string): string {
 export function Header({ role, lockedFeatures = [], showAdmin = false }: { role: AppRole; lockedFeatures?: Feature[]; showAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const secondaryItems = showAdmin ? [...getMobileSecondaryNav(role), ADMIN_NAV_ITEM] : getMobileSecondaryNav(role);
+  const secondaryItems = showAdmin ? [ADMIN_NAV_ITEM] : getMobileSecondaryNav(role);
   const logout = useLogout();
 
   useEffect(() => {

@@ -39,9 +39,10 @@ export function Sidebar({
   showAdmin?: boolean;
 }) {
   const pathname = usePathname();
-  const sections = getSidebarSections(role, viewPermissions).map((section) =>
-    showAdmin && section.id === "conta" ? { ...section, items: [...section.items, ADMIN_NAV_ITEM] } : section
-  );
+  // O dono da plataforma só usa o Painel do sistema.
+  const sections = showAdmin
+    ? [{ id: "admin", label: "Administração", items: [ADMIN_NAV_ITEM] }]
+    : getSidebarSections(role, viewPermissions);
   const handleLogout = useLogout();
   const [collapsed, setCollapsed] = useState<string[]>([]);
 
@@ -134,7 +135,7 @@ export function Sidebar({
         })}
       </nav>
 
-      {plan && (
+      {plan && !showAdmin && (
         <Link
           href="/configuracoes#plano"
           className={clsx("mb-2 block rounded-2xl border px-3 py-2.5 transition hover:shadow-sm", planTone[plan.tone])}

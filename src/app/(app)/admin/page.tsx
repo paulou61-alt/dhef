@@ -108,7 +108,8 @@ export default async function AdminPage() {
   }
 
   const prices = Object.fromEntries(PLANS.map((plan) => [plan.id, plan.fallbackPrice]));
-  const accounts = data.accounts ?? [];
+  // A conta do próprio dono não é cliente: fica fora da lista e das contagens.
+  const accounts = (data.accounts ?? []).filter((account) => !isPlatformAdmin(account.email));
   const groups = accounts.reduce<Record<AccountGroup, number>>((acc, account) => {
     acc[accountGroup(account)] += 1;
     return acc;

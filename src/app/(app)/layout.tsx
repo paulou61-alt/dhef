@@ -26,14 +26,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const lockedFeatures = ALL_FEATURES.filter((feature) => !features.has(feature));
   const plan = access.role === "owner" ? planSummary(subscription) : null;
 
+  const platformAdmin = isPlatformAdmin(access.email);
+
   return (
     <div className="relative min-h-dvh">
       <AppBackground />
       <GlassSpotlight />
-      <Sidebar role={access.role} displayName={access.name} viewPermissions={access.viewPermissions} lockedFeatures={lockedFeatures} plan={plan} showAdmin={isPlatformAdmin(access.email)} />
-      <OfflineStatus userId={access.userId} />
+      <Sidebar role={access.role} displayName={access.name} viewPermissions={access.viewPermissions} lockedFeatures={lockedFeatures} plan={plan} showAdmin={platformAdmin} />
+      {/* O modo offline baixa a base de clientes; o dono da plataforma só usa o painel. */}
+      {!platformAdmin && <OfflineStatus userId={access.userId} />}
       <div className="relative md:pl-[272px]">
-        <Header role={access.role} lockedFeatures={lockedFeatures} showAdmin={isPlatformAdmin(access.email)} />
+        <Header role={access.role} lockedFeatures={lockedFeatures} showAdmin={platformAdmin} />
         {daysLeft !== null && (
           <Link
             href="/planos"
@@ -52,7 +55,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )}
         <main className="mx-auto max-w-6xl px-4 pb-24 pt-4 md:px-8 md:pb-10 md:pt-7">{children}</main>
       </div>
-      <BottomNav role={access.role} viewPermissions={access.viewPermissions} />
+      {!platformAdmin && <BottomNav role={access.role} viewPermissions={access.viewPermissions} />}
     </div>
   );
 }
